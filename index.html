@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Тебя приглашают на свидание! Откроешь? ✨</title>
+    <meta property="og:title" content="Тебя приглашают на свидание! Откроешь? ✨">
+    <meta property="og:description" content="Тут кое-что интересное для тебя... Открой! 🥰">
+    <meta property="og:type" content="website">
+
+    <style>
+        :root {
+            --pink-bg: #ffe5ec;
+            --main-pink: #ff4d6d;
+            --hover-pink: #ff758f;
+            --dark-text: #2b2d42;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--pink-bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--dark-text);
+        }
+
+        /* Анимация лепестков сакуры (Пункт 2) */
+        .sakura {
+            position: fixed;
+            top: -10px;
+            background-color: #ffb5a7;
+            border-radius: 10px 0 10px 10px;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Контейнер-карточка */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            max-width: 440px;
+            width: 90%;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            transition: all 0.5s ease;
+            box-sizing: border-box;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Стилизация анимированных котиков и эмодзи */
+        .cat-display {
+            font-size: 80px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 24px;
+            color: var(--main-pink);
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        /* Кнопки */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-yes { background-color: var(--main-pink); color: white; }
+        .btn-yes:hover { background-color: var(--hover-pink); transform: scale(1.05); }
+        .btn-no { background-color: #6c757d; color: white; }
+        .btn-no:hover { background-color: #5a6268; }
+
+        /* Временные эффекты кликов (Пункт 2) */
+        .overlay-effect {
+            font-size: 100px;
+            animation: popOut 0.8s forwards;
+            margin: 20px 0;
+        }
+
+        @keyframes popOut {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* Выбор Даты и Времени (Пункт 5) */
+        .datetime-picker {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        label { font-weight: 600; font-size: 14px; color: #555; }
+        input[type="date"], input[type="time"] {
+            padding: 12px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        input:focus { border-color: var(--main-pink); }
+
+        /* Сетка еды (Пункт 6) */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .food-item {
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .food-item:hover { border-color: var(--hover-pink); background: #fff5f6; }
+        .food-item.selected { border-color: var(--main-pink); background: #ffe5ec; }
+        .food-icon { font-size: 30px; }
+        .food-name { font-size: 12px; font-weight: bold; margin-top: 5px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        /* Холст для салютов (Пункт 7) */
+        #canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="container" id="scene1">
+        <div class="cat-display">🐈‍⬛🤍</div>
+        <h1>Ты пойдешь со мной на свидание?</h1>
+        <div id="effectContainer"></div>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="handleScene1(true)">ДА!</button>
+            <button class="btn-no" onclick="handleScene1(false)">НЕТ</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="scene2">
+        <div class="cat-display">🐈‍⬛🤗🤍</div>
+        <h1>Подожди, ты действительно сказала ДА?</h1>
+        <div class="btn-group">
+            <button class="btn-yes" style="width: 100%;" onclick="goToScene5()">ДА ДА ДААА</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="scene3">
+        <div class="cat-display">🐈‍⬛🥺</div>
+        <h1>Может ты все таки передумаешь?</h1>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="goToScene5()">Да</button>
+            <button class="btn-no" onclick="handleFinalNo()">Нет</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="sceneNoWay">
+        <div class="overlay-effect" style="opacity:1; transform:none;">💔</div>
+        <h1>Ну ладно... На этом всё 🥺</h1>
+    </div>
+
+    <div class="container hidden" id="scene5">
+        <div class="cat-display">🐈‍⬛❤️</div>
+        <h1>И так... Когда ты свободна?</h1>
+        <div class="datetime-picker">
+            <label>Выбери дату:</label>
+            <input type="date" id="visitDate">
+            <label>Выбери время:</label>
+            <input type="time" id="visitTime">
+        </div>
+        <div class="btn-group">
+            <button class="btn-yes" style="width:100%;" onclick="goToScene6()">Выбери дату ❤️</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="scene6">
+        <div class="cat-display">🍕🍣🍔</div>
+        <h1>Что ты хочешь?</h1>
+        <div class="food-grid">
+            <div class="food-item" onclick="selectFood(this, 'Пиццу 🍕')"><div class="food-icon">🍕</div><div class="food-name">Пицца</div></div>
+            <div class="food-item" onclick="selectFood(this, 'Суши 🍣')"><div class="food-icon">🍣</div><div class="food-name">Суши</div></div>
+            <div class="food-item" onclick="selectFood(this, 'Бургер 🍔')"><div class="food-icon">🍔</div><div class="food-name">Бургер</div></div>
+            <div class="food-item" onclick="selectFood(this, 'Пасту 🍝')"><div class="food-icon">🍝</div><div class="food-name">Паста</div></div>
+            <div class="food-item" onclick="selectFood(this, 'Рамен 🍜')"><div class="food-icon">🍜</div><div class="food-name">Рамен</div></div>
+            <div class="food-item" onclick="selectFood(this, 'Донер 🌯')"><div class="food-icon">🌯</div><div class="food-name">Донер</div></div>
+        </div>
+        <input type="text" id="customFood" placeholder="Или напиши свой вариант...">
+        <div class="btn-group">
+            <button class="btn-yes" style="width:100%;" onclick="goToFinal()">Готово! 🚀</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="finalScene">
+        <div class="cat-display">👑✨❤️</div>
+        <h1>Рад что не отказалась.</h1>
+        <h1 id="finalMessage" style="color: #2b2d42; font-weight: normal; font-size: 18px;"></h1>
+    </div>
+
+    <script>
+        // Глобальные переменные для хранения ответов
+        let chosenDate = "";
+        let chosenTime = "";
+        let chosenFood = "";
+
+        // Скрипт падающей сакуры
+        function createSakura() {
+            const petal = document.createElement('div');
+            petal.classList.add('sakura');
+            petal.style.left = Math.random() * window.innerWidth + 'px';
+            petal.style.animationDuration = (Math.random() * 3 + 4) + 's'; 
+            petal.style.width = Math.random() * 12 + 8 + 'px';
+            petal.style.height = petal.style.width;
+            petal.style.opacity = Math.random() * 0.7 + 0.3;
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 7000);
+        }
+        setInterval(createSakura, 200);
+
+        // Логика первой сцены (Поцелуйчик / Разбитое сердце)
+        function handleScene1(isYes) {
+            const container = document.getElementById('effectContainer');
+            container.innerHTML = isYes ? '<div class="overlay-effect">💋</div>' : '<div class="overlay-effect">💔</div>';
+            
+            setTimeout(() => {
+                document.getElementById('scene1').classList.add('hidden');
+                if(isYes) {
+                    document.getElementById('scene2').classList.remove('hidden');
+                } else {
+                    document.getElementById('scene3').classList.remove('hidden');
+                }
+            }, 900);
+        }
+
+        function handleFinalNo() {
+            document.getElementById('scene3').classList.add('hidden');
+            document.getElementById('sceneNoWay').classList.remove('hidden');
+        }
+
+        function goToScene5() {
+            document.getElementById('scene2').classList.add('hidden');
+            document.getElementById('scene3').classList.add('hidden');
+            document.getElementById('scene5').classList.remove('hidden');
+        }
+
+        function goToScene6() {
+            const d = document.getElementById('visitDate').value;
+            const t = document.getElementById('visitTime').value;
+            if(!d || !t) {
+                alert("Пожалуйста, выбери дату и время! Свидание само себя не запланирует 😉");
+                return;
+            }
+            // Форматируем дату красиво
+            const dateObj = new Date(d);
+            chosenDate = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+            chosenTime = t;
+
+            document.getElementById('scene5').classList.add('hidden');
+            document.getElementById('scene6').classList.remove('hidden');
+        }
+
+        function selectFood(element, foodName) {
+            document.querySelectorAll('.food-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            chosenFood = foodName;
+        }
+
+        function goToFinal() {
+            const custom = document.getElementById('customFood').value;
+            if (custom.trim() !== "") {
+                chosenFood = custom;
+            }
+            if (!chosenFood) {
+                chosenFood = "вкусняшки 😋";
+            }
+
+            document.getElementById('scene6').classList.add('hidden');
+            const finalScene = document.getElementById('finalScene');
+            finalScene.classList.remove('hidden');
+
+            // Подставляем данные в финальный текст
+            document.getElementById('finalMessage').innerHTML = `Будь готова к <b>${chosenDate}</b> в <b>${chosenTime}</b>, я приеду за тобой❤️ <br><br> Кстати, за еду не переживай, устроим: <b>${chosenFood}</b>!`;
+            
+            // Включаем салюты!
+            startFireworks();
+        }
+
+        // СКРИПТ САЛЮТОВ (Canvas)
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let fireworks = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function startFireworks() {
+            resizeCanvas();
+            setInterval(createFirework, 400);
+            animateFireworks();
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.6);
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 40; i++) {
+                fireworks.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    alpha: 1,
+                    color: color
+                });
+            }
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                let p = fireworks[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04; // гравитация
+                p.alpha -= 0.015;
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.alpha <= 0) fireworks.splice(i, 1);
+            }
+            requestAnimationFrame(animateFireworks);
+        }
+    </script>
+</body>
+</html>
